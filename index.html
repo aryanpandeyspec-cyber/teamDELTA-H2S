@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ResQ - Neural Coordination Matrix</title>
+
+  <!-- Fonts -->
+  <link
+    href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Inter:wght@400;600&family=Outfit:wght@500;700;900&display=swap"
+    rel="stylesheet">
+
+  <!-- Leaflet JS & CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- PDF.js for Resume Parsing -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+</head>
+
+<body>
+  <!-- Cyberpunk abstract background elements -->
+  <div class="cyber-grid"></div>
+  <div class="glow-orb orb-1"></div>
+  <div class="glow-orb orb-2"></div>
+
+  <div id="app">
+    <header id="main-header" class="cyber-header hidden">
+      <div class="logo">
+        <div class="pulse-ring"></div>
+        <h1>RESQ<span class="highlight">//DELTA</span></h1>
+      </div>
+      <nav class="cyber-nav">
+        <button id="nav-mission" class="nav-btn" data-text="MISSION_LOG" title="Project Manifesto" aria-label="View Mission Log">📋 MISSION</button>
+        <button id="nav-dashboard" class="nav-btn active" data-text="DASHBOARD" title="Live Incident Dashboard" aria-label="View Dashboard">🗺️ DASHBOARD</button>
+        <button id="nav-stats" class="nav-btn" data-text="STATISTICS" title="Global Telemetry" aria-label="View Statistics">📊 TELEMETRY</button>
+        <button id="nav-ingest" class="nav-btn" data-text="REPORT_ISSUE" title="Report a new incident" aria-label="Report a new incident">🚨 REPORT</button>
+        <button id="nav-volunteer" class="nav-btn" data-text="JOIN_COMMUNITY" title="Register as volunteer" aria-label="Register as volunteer">🤝 JOIN</button>
+        <button id="nav-directory" class="nav-btn" data-text="VOLUNTEER_DIR" title="Browse volunteer directory" aria-label="Browse volunteer directory">👥 DIRECTORY</button>
+      </nav>
+    </header>
+
+    <main class="container">
+      <!-- Login Gateway View -->
+      <section id="view-login" class="view active">
+        <div class="cyber-panel form-panel login-panel">
+
+          <!-- Hero Branding -->
+          <div style="text-align:center; margin-bottom:2rem; padding-bottom:1.5rem; border-bottom:1px solid rgba(0,240,255,0.1);">
+            <div style="font-size:2.5rem; font-family:'Outfit',sans-serif; font-weight:900; letter-spacing:3px; color:#fff;">RESQ<span style="color:var(--brand-cyan)">//DELTA</span></div>
+            <p style="color:var(--text-muted); font-size:0.82rem; margin-top:0.5rem; letter-spacing:1px;">AI-Powered Community Crisis Coordination</p>
+            <div style="display:flex; justify-content:center; gap:0.75rem; margin-top:1rem; flex-wrap:wrap;">
+              <span style="background:rgba(0,240,255,0.08); border:1px solid rgba(0,240,255,0.2); color:var(--brand-cyan); font-size:0.68rem; padding:0.2rem 0.6rem; border-radius:2px; letter-spacing:1px;">⚡ GEMINI AI</span>
+              <span style="background:rgba(176,38,255,0.08); border:1px solid rgba(176,38,255,0.2); color:var(--brand-purple); font-size:0.68rem; padding:0.2rem 0.6rem; border-radius:2px; letter-spacing:1px;">🔐 SUPABASE AUTH</span>
+              <span style="background:rgba(255,0,60,0.08); border:1px solid rgba(255,0,60,0.2); color:var(--brand-pink); font-size:0.68rem; padding:0.2rem 0.6rem; border-radius:2px; letter-spacing:1px;">🌍 REAL-TIME</span>
+            </div>
+          </div>
+
+          <h2 id="auth-header" style="margin-bottom:1.25rem;">SECURE_UPLINK <span class="help-text" style="display:block; font-size:0.8rem; margin-top:0.3rem; color:var(--text-muted);">(Login to Dashboard)</span></h2>
+          <form id="login-form">
+            <div class="form-group input-cyber">
+              <input type="email" id="login-email" required placeholder=" " autocomplete="email">
+              <label>User Email</label>
+            </div>
+            <div class="form-group input-cyber" id="password-group">
+              <input type="password" id="login-password" required placeholder=" " autocomplete="current-password">
+              <label>Password</label>
+            </div>
+            <button type="submit" id="auth-submit-btn" class="btn-cyber"
+              style="width: 100%;">ESTABLISH_CONNECTION <span class="help-text">(Login)</span></button>
+
+            <div style="display:flex; justify-content:space-between; margin-top:1rem; gap:1rem;">
+              <button type="button" id="toggle-auth-mode" class="btn-micro" style="flex:1;">[CREATE_NEW_NODE] <span class="help-text">(Sign Up)</span></button>
+              <button type="button" id="toggle-forgot-mode" class="btn-micro"
+                style="flex:1; border-color:var(--text-muted); color:var(--text-muted);">[RESET_PASSWORD]</button>
+            </div>
+
+            <!-- Guest Access -->
+            <div style="margin-top:1.25rem; padding-top:1.25rem; border-top:1px solid rgba(255,255,255,0.06); text-align:center;">
+              <p style="font-size:0.72rem; color:var(--text-muted); margin-bottom:0.6rem; letter-spacing:1px;">— OR —</p>
+              <button type="button" id="guest-access-btn" class="btn-micro" style="width:100%; border-color:rgba(255,255,255,0.15); color:var(--text-muted); font-size:0.8rem; padding:0.5rem;" aria-label="Continue as Guest (View-only mode)">👁️ CONTINUE_AS_GUEST &nbsp;<span style="font-size:0.68rem;">(View-only mode)</span></button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- Dashboard View -->
+      <section id="view-dashboard" class="view hidden">
+        <div class="dashboard-bento" style="padding:1rem; gap:1rem; height:calc(100vh - 65px); box-sizing:border-box;">
+
+          <!-- Map Panel (left, spans full height) -->
+          <div class="panel map-panel cyber-panel" style="display:flex; flex-direction:column;">
+            <div class="panel-header">
+              <h2>GLOBAL_INCIDENT_MAP</h2>
+              <div class="map-toggles">
+                <button id="toggle-live" class="btn-micro active">LIVE_FEED</button>
+                <button id="toggle-predictive" class="btn-micro">HOTSPOTS_AI</button>
+              </div>
+              <div class="status-indicator">
+                <span class="blinker"></span> LIVE
+              </div>
+            </div>
+            <div id="leaflet-map" class="map-container" style="flex:1; height:auto;"></div>
+          </div>
+
+          <!-- COMMUNITY_INSIGHTS Analytics Panel (top right) -->
+          <div class="panel analytics-panel cyber-panel" style="display:flex; flex-direction:column; gap:1.2rem; overflow-y:auto;">
+            <h2 style="color:#fff; font-size:1rem; letter-spacing:2px; border-bottom:1px solid var(--panel-border); padding-bottom:0.75rem;">COMMUNITY_INSIGHTS</h2>
+
+            <!-- Donut chart -->
+            <div class="chart-container" style="height:200px;">
+              <canvas id="skillsChart"></canvas>
+            </div>
+
+            <!-- Timeline bar chart -->
+            <div>
+              <h3 style="font-size:0.7rem; color:var(--brand-cyan); letter-spacing:1px; margin-bottom:0.5rem;">INCIDENT_TIMELINE</h3>
+              <div class="chart-container" style="height:160px;">
+                <canvas id="timeChart"></canvas>
+              </div>
+            </div>
+
+            <!-- Stats row -->
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem;">
+              <div style="background:rgba(0,0,0,0.4); border:1px solid rgba(0,240,255,0.15); padding:0.75rem; text-align:center;">
+                <div style="font-size:0.6rem; color:var(--text-muted); letter-spacing:1px; margin-bottom:0.25rem;">ACTIVE NODES</div>
+                <div id="total-nodes" style="font-size:1.8rem; font-weight:900; color:var(--brand-cyan); font-family:'Share Tech Mono',monospace; text-shadow:0 0 12px rgba(0,240,255,0.6);">00</div>
+              </div>
+              <div style="background:rgba(0,0,0,0.4); border:1px solid rgba(255,0,60,0.2); padding:0.75rem; text-align:center;">
+                <div style="font-size:0.6rem; color:var(--text-muted); letter-spacing:1px; margin-bottom:0.25rem;">CRITICAL ALERTS</div>
+                <div id="critical-alerts" style="font-size:1.8rem; font-weight:900; color:var(--brand-pink); font-family:'Share Tech Mono',monospace; text-shadow:0 0 12px rgba(255,0,60,0.6);">00</div>
+              </div>
+            </div>
+
+            <!-- Hidden canvases still updated by JS -->
+            <canvas id="locationChart" style="display:none;"></canvas>
+            <canvas id="dashboardPieChart" style="display:none;"></canvas>
+
+            <!-- AI Fairness Index -->
+            <div style="border-top:1px solid rgba(255,255,255,0.08); padding-top:0.75rem;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.4rem;">
+                <span style="font-size:0.7rem; color:var(--brand-cyan); letter-spacing:1px;">AI_FAIRNESS_INDEX</span>
+                <span id="dashboard-fairness-value" style="color:var(--brand-cyan); font-weight:bold; font-size:0.85rem;">--%</span>
+              </div>
+              <div style="height:5px; background:rgba(255,255,255,0.08); border-radius:3px; overflow:hidden;">
+                <div id="dashboard-fairness-bar" style="height:100%; width:0%; background:linear-gradient(90deg, var(--brand-purple), var(--brand-cyan)); border-radius:3px; transition: width 1s ease-in-out;"></div>
+              </div>
+              <p id="dashboard-fairness-text" style="font-size:0.68rem; color:var(--text-muted); margin-top:0.4rem; line-height:1.4;">Calculating live routing bias metrics...</p>
+            </div>
+          </div>
+
+          <!-- LIVE_REPORTS List Panel (bottom right) -->
+          <div class="panel list-panel cyber-panel" style="overflow-y:auto;">
+            <div class="panel-header">
+              <h2>LIVE_REPORTS</h2>
+            </div>
+            <div id="needs-list" class="needs-list">
+              <!-- Needs items injected via JS -->
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- Statistics View -->
+      <section id="view-stats" class="view hidden">
+        <div class="dashboard-grid" style="grid-template-columns: 1fr;">
+          <div class="panel analytics-panel cyber-panel" style="display:flex; flex-direction:column; gap:2rem;">
+            <div>
+              <h2 style="border-bottom: 1px solid var(--brand-cyan); padding-bottom:0.5rem; margin-bottom:1rem;">GLOBAL_TELEMETRY & STATISTICS</h2>
+              <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:1rem;">Real-time analysis of predictive pathways and geographical incident densities across active nodes.</p>
+            </div>
+            
+            <div style="display:grid; grid-template-columns: 1fr 1.5fr 1fr; gap:2rem; align-items:start;">
+              <!-- Left side: Skills -->
+              <div>
+                <h3 style="font-size:0.8rem; color:var(--brand-pink); letter-spacing:1px; margin-bottom:0.5rem;">LIFETIME_CATEGORY_DISTRIBUTION</h3>
+                <div class="chart-container" style="height:250px;">
+                  <canvas id="historicalSkillsChart"></canvas>
+                </div>
+              </div>
+              <!-- Middle: Timeline -->
+              <div>
+                <h3 style="font-size:0.8rem; color:var(--brand-cyan); letter-spacing:1px; margin-bottom:0.5rem;">LIFETIME_INCIDENT_FREQUENCY</h3>
+                <div class="chart-container" style="height:250px;">
+                  <canvas id="historicalTimeChart"></canvas>
+                </div>
+              </div>
+              <!-- Right side: Locations -->
+              <div>
+                <h3 style="font-size:0.8rem; color:var(--urgency-medium); letter-spacing:1px; margin-bottom:0.5rem;">LIFETIME_REGIONAL_DENSITY</h3>
+                <div class="chart-container" style="height:250px;">
+                  <canvas id="historicalLocationChart"></canvas>
+                </div>
+              </div>
+            </div>
+
+            <!-- Stats/Fairness -->
+             <div style="display:grid; grid-template-columns: 1fr 1fr; gap:2rem; border-top:1px solid rgba(255,255,255,0.1); padding-top:1.5rem;">
+                <div class="telemetry-stats" style="flex-direction:row; gap:2rem;">
+                  <div class="stat-box">
+                    <span class="stat-label">Total Verified Active Nodes</span>
+                    <span class="stat-val text-brand" style="font-size:2rem;">34</span>
+                  </div>
+                  <div class="stat-box">
+                    <span class="stat-label">High-Severity Alerts</span>
+                    <span class="stat-val text-critical" id="critical-count" style="font-size:2rem;">02</span>
+                  </div>
+                </div>
+                <div class="fairness-widget">
+                  <div class="fairness-header">
+                    <span>GEMINI_AI_FAIRNESS_INDEX</span>
+                    <span id="stats-fairness-value" class="text-brand">--%</span>
+                  </div>
+                  <div class="fairness-bar">
+                    <div id="stats-fairness-bar" class="fairness-fill" style="width:0%; transition: width 1s ease-in-out;"></div>
+                  </div>
+                  <span id="stats-fairness-text" class="fairness-detail">Calculating live routing bias metrics...</span>
+                </div>
+             </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Mission Log View -->
+      <section id="view-mission" class="view hidden">
+        <div class="cyber-panel form-panel" style="max-width:900px; margin:0 auto; padding:2rem;">
+          <h2 style="color:var(--brand-cyan); border-bottom:1px solid var(--brand-pink); padding-bottom:1rem; margin-bottom:2rem;">[EXT] SOLUTION CHALLENGE 2026: RESQ PROJECT MANIFESTO</h2>
+          
+          <div style="margin-bottom:2.5rem;">
+            <h3 style="color:#fff; margin-bottom:1rem; font-size:1.2rem;">>>> 01. THE PROBLEM DEFINITION</h3>
+            <p style="color:var(--text-muted); line-height:1.6; margin-bottom:1rem;">During catastrophic events, centralized emergency services often face the <strong>"Last Mile Coordination Gap"</strong>. Independent community volunteers have life-saving skills but operate in silos. Research shows that 70% of immediate post-disaster life-saving actions are performed by community members, yet there is zero real-time logic to match these local <strong>'Needs'</strong> with <strong>'Skills'</strong>. This leads to inefficient resource allocation and lost lives during the critical 'Golden Hour'.</p>
+          </div>
+
+          <div style="margin-bottom:2.5rem;">
+            <h3 style="color:#fff; margin-bottom:1rem; font-size:1.2rem;">>>> 02. RELEVANCE OF SOLUTION</h3>
+            <p style="color:var(--text-muted); line-height:1.6; margin-bottom:1rem;">ResQ//DELTA is a directly tailored response to this fragmentation. By leveraging <strong>Google Gemini 1.5 Flash AI</strong>, we transform raw, unformatted incident reports into structured deployment vectors. Our solution isn't just a map—it's a <strong>Neural Coordination Matrix</strong> that predicts urgency, identifies the nearest qualified specialist, and automates the contact flow, effectively bypassing overloaded centralized dispatch systems.</p>
+          </div>
+
+          <div style="margin-bottom:2.5rem;">
+            <h3 style="color:#fff; margin-bottom:1rem; font-size:1.2rem;">>>> 03. UN SUSTAINABLE DEVELOPMENT GOALS (SDGs)</h3>
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:1.5rem;">
+              <div style="background:rgba(0,0,0,0.4); padding:1rem; border:1px solid rgba(255,255,255,0.1);">
+                <div style="font-size:2rem; margin-bottom:0.5rem;">🏥 SDG 3</div>
+                <h4 style="color:var(--brand-cyan); margin-bottom:0.5rem;">Good Health and Well-being</h4>
+                <p style="font-size:0.85rem; color:var(--text-muted);">By rapidly deploying medical and counseling volunteers before institutional EMS arrives, we prevent cascading health system failures and improve survival rates in isolated zones.</p>
+              </div>
+              <div style="background:rgba(0,0,0,0.4); padding:1rem; border:1px solid rgba(255,255,255,0.1);">
+                <div style="font-size:2rem; margin-bottom:0.5rem;">🏙️ SDG 11</div>
+                <h4 style="color:var(--brand-pink); margin-bottom:0.5rem;">Sustainable Cities and Communities</h4>
+                <p style="font-size:0.85rem; color:var(--text-muted);">Decentralizing emergency response ensures that neighborhoods can self-organize, sustain structure, and recover rapidly from systemic shock without total dependency on external grid availability.</p>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-bottom:2.5rem;">
+            <h3 style="color:#fff; margin-bottom:1rem; font-size:1.2rem;">>>> 04. EXPECTED IMPACT</h3>
+            <ul style="color:var(--text-muted); line-height:1.8; list-style: none; padding-left:0;">
+              <li><strong style="color:var(--brand-cyan);">📉 40% Reduction</strong> in average response time for non-critical incidents by offloading them to local volunteers.</li>
+              <li><strong style="color:var(--brand-cyan);">🛰️ Hyper-Local Resilience:</strong> Communities can maintain high-fidelity coordination even when centralized HQ communication is severed.</li>
+              <li><strong style="color:var(--brand-cyan);">📊 Measurable Equity:</strong> Our AI Fairness Index monitors deployment bias, ensuring resources are distributed based on human need, not geographic wealth.</li>
+            </ul>
+          </div>
+
+          <div style="margin-bottom:2.5rem;">
+            <h3 style="color:#fff; margin-bottom:1rem; font-size:1.2rem;">>>> 05. ORIGINALITY & INNOVATION</h3>
+            <p style="color:var(--text-muted); line-height:1.6; margin-bottom:1rem;">While most crisis apps are built for government agencies, ResQ//DELTA is a <strong>Peer-to-Peer Community Matrix</strong>. We move away from the "top-down" model to a "bottom-up" distributed network. Our novelty lies in the <strong>AI Matcher Protocol</strong>, which treats community skills as a liquid resource that can be instantly moved to points of friction without waiting for human dispatch approval.</p>
+          </div>
+
+          <div style="margin-bottom:2.5rem;">
+            <h3 style="color:#fff; margin-bottom:1rem; font-size:1.2rem;">>>> 06. CREATIVE TECHNOLOGY</h3>
+            <p style="color:var(--text-muted); line-height:1.6; margin-bottom:1rem;">We don't just use AI for chat; we use <strong>Gemini 1.5 Flash</strong> as a real-time data architect. It parses unstructured PDF resumes into skill-profiles and analyzes crisis descriptions to predict if authorities are needed. By combining this with <strong>Supabase's Real-Time Global Ledger</strong> and <strong>Leaflet's dynamic mapping</strong>, we've created a low-latency "living" dashboard that feels alive and responsive.</p>
+          </div>
+
+          <div style="margin-bottom:2.5rem;">
+            <h3 style="color:#fff; margin-bottom:1rem; font-size:1.2rem;">>>> 07. FUTURE POTENTIAL</h3>
+            <p style="color:var(--text-muted); line-height:1.6; margin-bottom:1rem;">The current DELTA phase is just the beginning. The ResQ ecosystem is designed to evolve into:</p>
+            <ul style="color:var(--text-muted); line-height:1.8; list-style: square; padding-left:1.5rem;">
+              <li><strong>ResQ//MESH:</strong> Peer-to-peer offline sync for environments where internet is totally severed.</li>
+              <li><strong>ResQ//NODE:</strong> Wearable integration for real-time biometric-based volunteer deployment.</li>
+              <li><strong>ResQ//ORACLE:</strong> Predictive AI modeling that anticipates crisis zones before they peak.</li>
+            </ul>
+          </div>
+
+          <div style="margin-bottom:2.5rem;">
+            <h3 style="color:#fff; margin-bottom:1rem; font-size:1.2rem;">>>> 03. SYSTEM ARCHITECTURE & GOOGLE AI</h3>
+            <div style="background:rgba(0,0,0,0.6); padding:1.5rem; border:1px solid var(--brand-cyan); font-family:monospace; line-height:1.8; color:var(--brand-cyan);">
+              // CORE STACK:<br>
+              &gt; FRONTEND: Vanilla JS + Vite (Cyberpunk UI/UX)<br>
+              &gt; BACKEND: Supabase Auth & DB (Serverless Edge)<br>
+              &gt; GEOSPATIAL: Leaflet.js with CartoDB Voyager English Tiles<br><br>
+              // GOOGLE CLOUD INTEGRATION:<br>
+              &gt; AI_MODEL_ROUTING: Google Gemini 1.5 Flash REST API<br>
+              &gt; FUNCTION: Natural Language Processing -> JSON Schema Extraction<br>
+              &gt; RESULT: AI evaluates incident urgency, deduces required skill vectors, extracts authority contacts, and directly routes high-severity alerts.
+            </div>
+          </div>
+
+          <div>
+            <h3 style="color:#fff; margin-bottom:1rem; font-size:1.2rem;">>>> 04. UNIQUE SELLING PROPOSITION (USP)</h3>
+            <p style="color:var(--text-muted); line-height:1.6;">Unlike generic bulletin boards, ResQ employs an active <strong>Neural Coordination Matrix</strong>. When a crisis is reported, Gemini AI immediately analyzes the text, deducing latent severity ('Severe Emergency' auto-dispatching logic), and builds a compatibility mapping to verified local volunteers, removing coordination bottlenecks instantly.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Matching Modal -->
+      <div id="matching-modal" class="modal hidden">
+        <div class="modal-content cyber-modal">
+          <button class="close-btn">&times;</button>
+
+          <!-- Default Scanner Screen -->
+          <div id="scanner-view" class="scanner-view active">
+            <div class="scanner-ring"></div>
+            <h2 class="glitch-text" data-text="INITIALIZING AI MATCHER">INITIALIZING AI MATCHER</h2>
+            <p class="hacker-text" id="ai-typing-text"></p>
+          </div>
+
+          <!-- Matches Result Screen -->
+          <div id="results-view" class="results-view hidden">
+            <h2>OPTIMAL_NODES_FOUND</h2>
+            <div id="ai-explanation-box" class="ai-explanation-box"></div>
+            <div class="target-details" id="match-target-details"></div>
+            <h3>DEPLOYMENT ROSTER</h3>
+            <div id="volunteers-list" class="volunteers-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ingest Form View -->
+      <section id="view-ingest" class="view hidden">
+        <div class="cyber-panel form-panel">
+          <h2>REPORT_INCIDENT</h2>
+          <form id="need-form">
+            <div class="form-group input-cyber">
+              <input type="text" id="need-title" required placeholder=" ">
+              <label>Issue Summary</label>
+            </div>
+            <div class="form-group input-cyber">
+              <textarea id="need-description" rows="3" required placeholder=" "></textarea>
+              <label>Detailed Description</label>
+            </div>
+            <div class="form-group row-group">
+              <div class="col select-cyber">
+                <label>Severity Level</label>
+                <select id="need-urgency" required>
+                  <option value="high">CRITICAL</option>
+                  <option value="medium">ELEVATED</option>
+                  <option value="low">ROUTINE / MINOR</option>
+                </select>
+              </div>
+              <div class="col select-cyber">
+                <label>Required Support</label>
+                <select id="need-skill" required>
+                  <option value="medical">MEDICAL / BIOLOGICAL</option>
+                  <option value="logistics">LOGISTICS / TRANSPORT</option>
+                  <option value="labor">MANUAL LABOR / GENERAL</option>
+                  <option value="counseling">COUNSELING / ADMIN</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group input-cyber">
+              <input type="text" id="need-location" required placeholder=" ">
+              <label>City / Location Name</label>
+            </div>
+            <button type="submit" class="btn-cyber">SUBMIT_REPORT</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- Volunteer Registration View -->
+      <section id="view-volunteer" class="view hidden">
+        <div class="cyber-panel form-panel">
+          <h2>VOLUNTEER_REGISTRATION</h2>
+          <form id="volunteer-form">
+            <div class="form-group input-cyber">
+              <input type="text" id="vol-name" required placeholder=" ">
+              <label>Full Name</label>
+            </div>
+            <div class="form-group input-cyber">
+              <input type="text" id="vol-contact" required placeholder=" ">
+              <label>Contact Info (Email/Phone)</label>
+            </div>
+            <div class="form-group select-cyber">
+              <label>Primary Skillset</label>
+              <select id="vol-skill" required>
+                <option value="medical">MEDICAL / BIOLOGICAL</option>
+                <option value="logistics">LOGISTICS / TRANSPORT</option>
+                <option value="labor">MANUAL LABOR / GENERAL</option>
+                <option value="counseling">COUNSELING / ADMIN</option>
+              </select>
+            </div>
+            <div class="form-group input-cyber">
+              <input type="text" id="vol-location" required placeholder=" ">
+              <label>Base City</label>
+            </div>
+            <div class="form-group">
+              <label style="margin-bottom:0.5rem; display:block; color:var(--brand-cyan);">Achievements & Certifications (AI Evaluated)</label>
+              <div id="drop-zone" style="border: 2px dashed var(--brand-cyan); border-radius: 4px; padding: 2rem; text-align: center; background: rgba(0, 240, 255, 0.05); cursor: pointer; transition: 0.3s;">
+                <span id="drop-text" style="color:var(--text-muted);">Drag & Drop .TXT or .PDF Resume File Here<br>or Click to Browse</span>
+                <input type="file" id="vol-resume-file" accept=".txt,.pdf" style="display:none;">
+              </div>
+              <!-- Hidden text area used to store parsed file contents for API transmission -->
+              <input type="hidden" id="vol-resume-text" value="">
+            </div>
+            <button type="submit" class="btn-cyber" style="margin-top:1.5rem;">JOIN_COMMUNITY</button>
+          </form>
+        </div>
+      </section>
+      <!-- Volunteer Directory View -->
+      <section id="view-directory" class="view hidden">
+        <div class="cyber-panel" style="margin-top: 2rem;">
+          <div class="panel-header">
+            <h2>COMMUNITY_VOLUNTEER_DIRECTORY</h2>
+            <div class="status-indicator"><span class="blinker"></span> LIVE ROSTER</div>
+          </div>
+          <div id="volunteer-directory-list" class="vol-directory-grid">
+            <!-- Injected by JS -->
+          </div>
+        </div>
+      </section>
+    </main>
+
+
+
+    <!-- Global Toast Container -->
+    <div id="toast-container" class="toast-container"></div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+
+</html>
